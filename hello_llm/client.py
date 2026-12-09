@@ -32,11 +32,13 @@ class LLMClient:
         self.last_usage: tuple[int, int] | None = None
 
     # ---------------------------------------------------------------- 内部
-    def _request(self, prompt: str, model: str | None, temperature: float, stream: bool):
+    def _request(self, prompt: str, model: str | None, temperature: float,
+                 stream: bool, max_tokens: int | None = None):
         return self._client.chat.completions.create(
             model=model or self.settings.model,
             messages=[{"role": "user", "content": prompt}],
             temperature=temperature,
+            max_tokens=max_tokens or self.settings.max_tokens,
             stream=stream,
         )
 
@@ -58,10 +60,11 @@ class LLMClient:
 
     # ---------------------------------------------------------------- 对外
     def chat(self, prompt: str, *, model: str | None = None,
-             temperature: float = 0.7) -> str:
+             temperature: float = 0.7, max_tokens: int | None = None) -> str:
         """一次性拿到完整回复。"""
         try:
-            resp = self._request(prompt, model, temperature, stream=False)
+            resp = self._request(prompt, model, temperature, stream=False,
+                                 max_tokens=max_tokens)
         except Exception as exc:  # noqa: BLE001 - 统一翻译后再抛
             raise self._translate(exc) from exc
 
@@ -70,10 +73,11 @@ class LLMClient:
         return resp.choices[0].message.content or ""
 
     def stream(self, prompt: str, *, model: str | None = None,
-               temperature: float = 0.7) -> Iterator[str]:
+               temperature: float = 0.7, max_tokens: int | None = None) -> Iterator[str]:
         """逐块吐出回复，用来做打字机效果。"""
         try:
-            events = self._request(prompt, model, temperature, stream=True)
+            events = self._request(prompt, model, temperature, stream=True,
+                                   max_tokens=max_tokens)
             for chunk in events:
                 if not chunk.choices:  # 最后一个 usage 块可能没有 choices
                     continue

@@ -1,0 +1,27 @@
+# 密钥与环境变量：绝不提交
+.env
+.env.*
+!.env.example
+
+# 虚拟环境
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# 运行产物
+logs/
+*.db
+*.sqlite3
+data/exports/
+
+# 编辑器
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
